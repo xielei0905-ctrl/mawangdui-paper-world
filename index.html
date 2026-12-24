@@ -2,7 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="screen-orientation" content="landscape">
+<meta name="x5-orientation" content="landscape">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="description" content="漆上狸猫 · 马王堆汉墓 3D 纸艺微缩世界，交互式四宫格立体探索、文物图鉴与拍照模式。">
 <title>漆上狸猫 · 马王堆 3D 纸艺微缩世界</title>
@@ -22,6 +26,21 @@
     background: var(--earth);
     font-family: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
     color: var(--ink);
+  }
+  #appStage {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--earth);
+  }
+  /* Auto-rotate into true full-screen landscape when opened on portrait mobile phones! */
+  body.force-landscape #appStage {
+    width: 100dvh;
+    height: 100dvw;
+    width: var(--stage-w, 100dvh);
+    height: var(--stage-h, 100dvw);
+    transform-origin: 0 0;
+    transform: translateX(var(--stage-h, 100dvw)) rotate(90deg);
   }
   canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
 
@@ -291,6 +310,26 @@
     .controls-hint { display: none; }
   }
 
+  /* Compact Mobile Landscape Layout (both native phone landscape and auto-rotated portrait phones) */
+  body.is-mobile-landscape .cover-card { padding: 20px 30px; max-width: 82%; }
+  body.is-mobile-landscape .cover-title { font-size: 28px; letter-spacing: 0.2em; margin-bottom: 6px; }
+  body.is-mobile-landscape .cover-sub { font-size: 12px; margin-bottom: 12px; }
+  body.is-mobile-landscape .palette-strip { margin-bottom: 14px; }
+  body.is-mobile-landscape .start-btn { padding: 9px 26px; font-size: 14px; }
+  body.is-mobile-landscape .hud-top-left { top: 8px; left: 10px; max-width: 52%; gap: 5px; }
+  body.is-mobile-landscape .hud-top-right { top: 8px; right: 10px; max-width: 46%; gap: 4px; }
+  body.is-mobile-landscape .paper-pill { padding: 4px 7px; font-size: 11px; }
+  body.is-mobile-landscape .paper-btn { padding: 4px 7px; font-size: 11px; }
+  body.is-mobile-landscape .controls-hint { display: none; }
+  body.is-mobile-landscape .hud-bottom { bottom: 8px; }
+  body.is-mobile-landscape .story-bar { font-size: 11px; padding: 4px 10px; max-width: 54%; }
+  body.is-mobile-landscape .minimap-wrap { width: 82px; height: 82px; right: 10px; bottom: 10px; }
+  body.is-mobile-landscape .joy-zone { width: 82px; height: 82px; left: 14px; bottom: 12px; }
+  body.is-mobile-landscape .joy-knob { width: 34px; height: 34px; }
+  body.is-mobile-landscape .relic-card { top: 48px; right: 10px; width: 265px; padding: 10px 12px; }
+  body.is-mobile-landscape .han-panel { max-height: 88%; padding: 14px 16px; }
+  body.is-mobile-landscape .cx-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
   #loading {
     position: fixed; inset: 0; z-index: 50;
     background: #1a120d;
@@ -311,6 +350,7 @@
 </script>
 </head>
 <body>
+<div id="appStage">
 <div id="loading">
   <div style="font-size:24px; letter-spacing:0.25em; color:#d8a648;">漆上狸猫</div>
   <div style="font-size:12px; opacity:0.75;">正在折叠马王堆 3D 纸艺建筑…</div>
@@ -415,6 +455,7 @@
   </div>
   <div class="controls-hint">WASD / 点击漫步 · E 交互 · 拖拽环视 · 滚轮缩放</div>
 </div>
+</div>
 
 <script>
   if (location.protocol === 'file:') {
@@ -440,6 +481,6 @@
   window.addEventListener('error', (e) => showLoadErr(e.message));
   window.addEventListener('unhandledrejection', (e) => showLoadErr(e.reason?.message || String(e.reason)));
 </script>
-<script type="module" src="./src/main.js?v=63"></script>
+<script type="module" src="./src/main.js?v=64"></script>
 </body>
 </html>

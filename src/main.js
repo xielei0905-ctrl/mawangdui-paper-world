@@ -38,6 +38,30 @@ if (!testCanvas.getContext('webgl2')) {
 }
 
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const isMobileDevice = isTouch || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+const appStage = document.getElementById('appStage') || document.body;
+let forceLandscape = false;
+let stageW = window.innerWidth;
+let stageH = window.innerHeight;
+
+function computeStageMetrics() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  forceLandscape = (isMobileDevice || vw <= 540) && vh > vw;
+  stageW = forceLandscape ? vh : vw;
+  stageH = forceLandscape ? vw : vh;
+  document.documentElement.style.setProperty('--stage-w', `${stageW}px`);
+  document.documentElement.style.setProperty('--stage-h', `${stageH}px`);
+  document.body.classList.toggle('force-landscape', forceLandscape);
+  document.body.classList.toggle('is-mobile-landscape', isMobileDevice || forceLandscape || stageH <= 520);
+  return { w: stageW, h: stageH };
+}
+function clientToStage(clientX, clientY) {
+  if (!forceLandscape) return { x: clientX, y: clientY };
+  return { x: clientY, y: window.innerWidth - clientX };
+}
+computeStageMetrics();
+
 // Default to Direct Native MSAA WebGL (zero offscreen FBOs -> 100% black-screen-free on all Windows GPUs!)
 // Users can still toggle Tilt-Shift DoF ("景深") from the top-right HUD button anytime.
 let usePost = false;
@@ -46,7 +70,7 @@ let photoMode = false;
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(isTouch ? 1 : Math.min(devicePixelRatio, 1.5));
-renderer.setSize(innerWidth, innerHeight);
+renderer.setSize(stageW, stageH);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -76,12 +100,12 @@ document.addEventListener('visibilitychange', () => {
     } catch {}
   }
 });
-document.body.appendChild(renderer.domElement);
+appStage.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#d4be96');
 
-const camera = new THREE.PerspectiveCamera(26, innerWidth / innerHeight, 4, 280);
+const camera = new THREE.PerspectiveCamera(26, stageW / stageH, 4, 280);
 const paper = paperTextures(renderer, { color: '#f7eedc', seed: 4, unitsPerTile: 5, fibres: 1.4, mottle: 0.07, normalStrength: 2.8 });
 
 const lights = paperLights(scene, {
@@ -105,7 +129,7 @@ function ensurePost() {
       haze: '#dec8a2', hazeStart: 38, hazeEnd: 98, hazeAmount: 0.24,
       vignette: 0.06, vignetteColor: '#2c1e12', grain: 0.008,
     });
-    post.setSize(innerWidth, innerHeight);
+    post.setSize(stageW, stageH);
   } catch (e) {
     console.warn('PaperPost init failed, staying on direct WebGL render:', e);
     post = null;
@@ -656,6 +680,17 @@ async function boot() {
     phase = 'intro';
     introT = 0;
     audio.unlock();
+    // On Android Chrome/Edge, request native landscape lock on user gesture (iOS/WeChat seamlessly use force-landscape CSS!)
+    if (isMobileDevice) {
+      try {
+        const fs = document.documentElement.requestFullscreen?.();
+        if (fs && typeof fs.then === 'function') {
+          fs.then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {});
+        } else {
+          screen.orientation?.lock?.('landscape')?.catch?.(() => {});
+        }
+      } catch {}
+    }
     audio.flap(0.8, true, 0);
     coverOverlay?.classList.add('hidden');
     world.triggerOpeningWave(heroPos.x, heroPos.z);
@@ -758,23 +793,25 @@ async function boot() {
   window.addEventListener('blur', () => { keys.clear(); joyVec.x = joyVec.z = 0; });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.clear(); joyVec.x = joyVec.z = 0; } });
 
-  // Mobile Virtual Joystick
+  // Mobile Virtual Joystick (supports both native landscape & CSS auto-rotated portrait phones!)
   const joyZone = document.getElementById('joyZone');
   const joyKnob = document.getElementById('joyKnob');
   if (joyZone && joyKnob) {
-    if (isTouch) joyZone.classList.add('active');
+    if (isMobileDevice || forceLandscape) joyZone.classList.add('active');
     let joyId = null, joyCx = 0, joyCy = 0;
-    const maxR = 36;
+    const maxR = 34;
     joyZone.addEventListener('pointerdown', (e) => {
       e.stopPropagation(); audio.unlock();
       joyId = e.pointerId; joyZone.setPointerCapture(joyId);
       const rect = joyZone.getBoundingClientRect();
-      joyCx = rect.left + rect.width / 2; joyCy = rect.top + rect.height / 2;
+      const c = clientToStage(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      joyCx = c.x; joyCy = c.y;
     });
     joyZone.addEventListener('pointermove', (e) => {
       if (e.pointerId !== joyId) return;
       e.stopPropagation();
-      let dx = e.clientX - joyCx, dy = e.clientY - joyCy;
+      const pt = clientToStage(e.clientX, e.clientY);
+      let dx = pt.x - joyCx, dy = pt.y - joyCy;
       const d = Math.hypot(dx, dy);
       if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
       joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
@@ -812,12 +849,14 @@ async function boot() {
   renderer.domElement.addEventListener('pointerdown', (e) => {
     if (phase === 'cover') return;
     audio.unlock();
+    const pt = clientToStage(e.clientX, e.clientY);
     dragActive = true; dragMoved = false;
-    dragStart = { x: e.clientX, y: e.clientY, yaw: camYaw, pitch: camPitch };
+    dragStart = { x: pt.x, y: pt.y, yaw: camYaw, pitch: camPitch };
   });
   window.addEventListener('pointermove', (e) => {
     if (!dragActive) return;
-    const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
+    const pt = clientToStage(e.clientX, e.clientY);
+    const dx = pt.x - dragStart.x, dy = pt.y - dragStart.y;
     if (Math.hypot(dx, dy) > 6) dragMoved = true;
     if (dragMoved) {
       camYaw = THREE.MathUtils.clamp(dragStart.yaw - dx * 0.14, -55, 55);
@@ -830,8 +869,9 @@ async function boot() {
     dragActive = false;
     if (dragMoved || phase !== 'play' || photoMode) return;
 
-    ndc.x = (e.clientX / innerWidth) * 2 - 1;
-    ndc.y = -(e.clientY / innerHeight) * 2 + 1;
+    const pt = clientToStage(e.clientX, e.clientY);
+    ndc.x = (pt.x / stageW) * 2 - 1;
+    ndc.y = -(pt.y / stageH) * 2 + 1;
     raycaster.setFromCamera(ndc, camera);
     const hit = new THREE.Vector3();
     if (raycaster.ray.intersectPlane(floorPlane, hit)) {
@@ -861,11 +901,18 @@ async function boot() {
     if (phase === 'cover') return;
     userBaseDist = THREE.MathUtils.clamp(userBaseDist + e.deltaY * 0.02, 16, 56);
   }, { passive: true });
-  window.addEventListener('resize', () => {
-    camera.aspect = innerWidth / innerHeight;
+  function handleStageResize() {
+    const s = computeStageMetrics();
+    if (joyZone) joyZone.classList.toggle('active', isMobileDevice || forceLandscape);
+    camera.aspect = s.w / s.h;
     camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight);
-    if (post) post.setSize(innerWidth, innerHeight);
+    renderer.setSize(s.w, s.h);
+    if (post) post.setSize(s.w, s.h);
+  }
+  window.addEventListener('resize', handleStageResize);
+  window.addEventListener('orientationchange', () => {
+    handleStageResize();
+    setTimeout(handleStageResize, 160);
   });
 
   document.getElementById('loading')?.classList.add('done');
