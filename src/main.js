@@ -17,9 +17,8 @@ import {
   PAPER_LIGHT,
 } from 'papercraft/lib/paperkit-3d.js';
 import { loadCutoutLibrary } from './cutouts.js?v=53';
-import { buildUnifiedWorld, ZONES, zoneForPos, WALK_BOUNDS } from './world.js?v=62';
+import { buildUnifiedWorld, ZONES, zoneForPos, WALK_BOUNDS } from './world.js?v=63';
 import { createAudio } from './audio.js?v=43';
-import { createHanGames } from './minigames.js?v=62';
 
 function showFatalError(msg) {
   const el = document.getElementById('loading');
@@ -563,12 +562,6 @@ async function boot() {
   btnResetSave?.addEventListener('click', resetAllLevelsAndSave);
   btnResetLevels?.addEventListener('click', resetAllLevelsAndSave);
 
-  // 3 Han Traditional Mini-Games (投壶 / 六博 / 捞瓜子)
-  const hanGames = createHanGames({
-    audio,
-    onWin: (_id, label) => showPuzzleToast(`🏆 ${label}`, 'win'),
-  });
-
   let toastTimer = null;
   function showPuzzleToast(text, kind = 'gold') {
     if (!puzzleToast) return;
@@ -628,7 +621,6 @@ async function boot() {
   world.setCallbacks({
     onState: () => { syncHUD(); saveProgress(); },
     onRelic: showRelicCard,
-    onOpenHanGame: (gid) => { keys.clear(); clickTarget = null; hanGames.open(gid); },
     onPuzzleToast: (msg, kind) => {
       showPuzzleToast(msg, kind);
       if (kind === 'win' && msg.includes('灯阵')) {
@@ -747,13 +739,12 @@ async function boot() {
   window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
     if (k === 'escape') {
-      if (hanGames.isOpen()) { hanGames.close(); return; }
       if (codexModal?.classList.contains('visible')) { codexModal.classList.remove('visible'); return; }
       if (photoMode) setPhotoMode(false);
       relicCard?.classList.remove('visible');
       return;
     }
-    if (hanGames.isOpen() || codexModal?.classList.contains('visible')) return;
+    if (codexModal?.classList.contains('visible')) return;
     if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
     if (phase === 'cover' && (k === 'enter' || k === ' ')) { startOpeningCeremony(); return; }
     if (phase !== 'play') return;

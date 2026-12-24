@@ -764,7 +764,6 @@ export function buildUnifiedWorld(scene, paper, audio, cutouts, roadImg = null, 
   let onAllDiscovered = null;
   let onPuzzleToast = null;
   let onCarryChange = null;
-  let onOpenHanGame = null;
   let silkBannerMesh = null;
   let bannerRise = false;
   let weatherMode = 'clear'; // 'clear' | 'rain' | 'snow' | 'blossom' | 'autumn'
@@ -2143,21 +2142,6 @@ export function buildUnifiedWorld(scene, paper, audio, cutouts, roadImg = null, 
   }, '#d8a648', 1.0);
 
   // =========================================================================
-  // 3 IN-WORLD HAN TRADITIONAL GAMES TRIGGERS (投壶 / 六博 / 捞瓜子)
-  // =========================================================================
-  for (const [gid, gx, gz, glabel, gcol] of [
-    ['scoop', -22, -17, '游艺 · 漆盘捞瓜子', '#d8a648'],
-    ['touhu',  34, -18, '游艺 · 汉代投壶',   '#a83428'],
-    ['liubo', -19,  21, '游艺 · 马王堆六博棋', '#3e8c92'],
-  ]) {
-    const ring = addRing(gx, gz, gcol, 0.72, 0.94);
-    interactables.push({
-      id: `hangame_${gid}`, x: gx, z: gz, radius: 2.8, label: glabel, ring, active: true,
-      action: () => { if (onOpenHanGame) onOpenHanGame(gid); },
-    });
-  }
-
-  // =========================================================================
   // NIGHT EXCLUSIVE EVENT: 15-CAT NIGHT BANQUET (狸猫夜宴开席! 0 extra textures!)
   // =========================================================================
   const nightBanquetGroup = new THREE.Group();
@@ -3452,7 +3436,7 @@ export function buildUnifiedWorld(scene, paper, audio, cutouts, roadImg = null, 
     if (!solvedPuzzles.has('stars')) {
       return { step: 4, total: 4, zone: '东南 · 天门', text: '主线 4/4 · 连通三界星序（跨过湘水拱桥，按 玉璧→青龙→玉兔→T形帛画 顺序点亮）' };
     }
-    return { step: 4, total: 4, zone: '全图圆满', text: '🏆 主线圆满！辛追夫人设下十五狸夜宴，自由探索、拍照与体验汉代三戏吧！' };
+    return { step: 4, total: 4, zone: '全图圆满', text: '🏆 主线圆满！辛追夫人设下十五狸夜宴，自由探索、切换昼夜四季与拍照留念吧！' };
   }
 
   function restoreProgress({ discoveredIds = [], solvedIds = [] } = {}) {
@@ -3569,13 +3553,12 @@ export function buildUnifiedWorld(scene, paper, audio, cutouts, roadImg = null, 
       if (zoneId === 'courtyard') return '🐾 3D 四狸踩石阵：带着身后 3 只小狸沿游园 4 块发光汉砖排成一排同时踩住，激活青绿光阵！';
       return '✨ 3D 帛画三界星序：跨过湘水拱桥，按「① 玉璧 → ② 青龙 → ③ 玉兔 → ④ T 形帛画」顺序依次按 E 点亮！';
     },
-    setCallbacks: ({ onState, onRelic, onFinale, onPuzzleToast: pToast, onCarryChange: cChg, onOpenHanGame: openHg }) => {
+    setCallbacks: ({ onState, onRelic, onFinale, onPuzzleToast: pToast, onCarryChange: cChg }) => {
       onStateChange = onState;
       onRelicDiscovered = onRelic;
       onAllDiscovered = onFinale;
       onPuzzleToast = pToast;
       onCarryChange = cChg;
-      onOpenHanGame = openHg;
     },
   };
 }
