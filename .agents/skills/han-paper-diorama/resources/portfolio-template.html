@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__BRAND__ · 创作全流程交互作品集</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{
+  margin:0;
+  --bg:#f4ede0;--ink:#2c1e12;--dot:#d6c8b0;--red:#a83428;--teal:#3e8c92;--gold-ink:#9d6b1c;
+  background:radial-gradient(var(--dot) .9px,transparent 1.1px) 0 0/30px 30px,var(--bg);
+  color:var(--ink);
+  font:16px 'Microsoft YaHei','PingFang SC',sans-serif;
+  transition:background .3s,color .3s;
+}
+body.dark{
+  --bg:#161311;--ink:#f4ece0;--dot:#342b23;--red:#e28268;--teal:#6ebcc2;--gold-ink:#e4b373;
+}
+header{
+  position:sticky;z-index:9;top:0;
+  background:color-mix(in srgb,var(--bg) 90%,transparent);
+  backdrop-filter:blur(16px);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 4%;height:68px;border-bottom:1px solid var(--dot);
+}
+a,button{color:inherit;text-decoration:none}
+button{cursor:pointer;background:none;border:none;font:inherit}
+a:hover,button:hover{color:var(--red)}
+nav{display:flex;align-items:center;gap:28px;font-size:14px}
+header b{font:22px STZhongsong,SimSun,'Noto Serif SC',serif;letter-spacing:3px}
+header i{font:italic 14px Georgia,serif;opacity:.75;margin-left:8px}
+#theme{border:1px solid var(--dot);width:37px;height:37px;border-radius:50%;font-size:20px;display:grid;place-items:center}
+
+main,footer,.top{width:min(90%,1820px);margin:auto}
+.top{display:flex;align-items:flex-end;justify-content:space-between;padding:44px 0 30px;gap:24px}
+.top h1{font:normal clamp(48px,6vw,96px)/1.04 STZhongsong,SimSun,Georgia,serif;margin:8px 0 0;letter-spacing:.04em}
+.top .eyebrow{font:bold 13px 'Microsoft YaHei',monospace;letter-spacing:.2em;color:var(--red)}
+.top p{text-align:right;line-height:1.9;font-size:14px;opacity:.85;margin:0}
+.legend-bar{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+
+/* Three-color academic badges (真文物 / 史实推断 / 艺术演绎) */
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 11px;border-radius:4px;
+  font:14px/1.35 'Microsoft YaHei',sans-serif;letter-spacing:1px;
+  vertical-align:middle;white-space:nowrap;
+}
+.board .badge{font-size:16px;padding:4px 12px}
+.b-real{background:#a83428;color:#fdf6e9;border:1px solid #c94e3f}
+.b-infer{background:#3e8c92;color:#f5fbfb;border:1px solid #59aab0}
+.b-art{background:#c59133;color:#23160a;border:1px solid #e6ba62;font-weight:bold}
+
+article{
+  width:100%;aspect-ratio:1800/640;position:relative;
+  margin-bottom:clamp(26px,3.6vw,74px);
+  transition:transform .52s,opacity .48s;
+  cursor:zoom-in;outline-offset:6px;
+}
+article.away{transform:scale(.92);opacity:.56}
+article:hover,article:focus-visible{transform:scale(1.012);opacity:1;z-index:2}
+
+.board{
+  position:absolute;width:1800px;height:640px;transform-origin:0 0;
+  overflow:hidden;border-radius:12px;padding:38px 48px;
+  box-shadow:0 24px 54px rgba(22,14,10,.26);
+  color:#f7eedc;
+  background:
+    radial-gradient(rgba(247,238,220,.10) 1px,transparent 1.25px) 0 0/34px 34px,
+    linear-gradient(118deg,#1c2324 0%,#23201c 56%,#35241a 100%);
+  font:20px/1.6 'Microsoft YaHei',sans-serif;
+  --gold:#d8a648;--teal:#59abb1;--red:#d65545;--muted:#cfc6b8;--line:rgba(247,238,220,.26);
+}
+.board:before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.62' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.07' d='M0 0h160v160H0z'/%3E%3C/svg%3E") 0 0/160px;
+}
+.paper{
+  background:
+    radial-gradient(rgba(116,84,48,.13) 1px,transparent 1.25px) 0 0/34px 34px,
+    linear-gradient(112deg,#f3ead8 0%,#faf4e8 54%,#eadcc2 100%);
+  color:#2c1e12;
+  --gold:#9e3426;--teal:#2c7379;--red:#a83428;--muted:#615042;--line:rgba(104,76,46,.30);
+}
+.paper:before{opacity:.22;mix-blend-mode:multiply}
+
+img{display:block;object-fit:contain}
+p,h2,h3,h4,figure{margin:0}
+h2,h3,h4{font-family:STZhongsong,SimSun,'Noto Serif SC',serif;font-weight:normal}
+h2{font-size:42px;line-height:1.22;letter-spacing:2px}
+h2 i{font:italic 24px Georgia,serif;color:var(--muted);margin-left:14px;letter-spacing:0}
+h3{font-size:26px;line-height:1.38}
+h4{font-size:22px;line-height:1.35}
+.board p{color:var(--muted)}
+.thesis{
+  margin-top:8px;font-size:22px;line-height:1.45;
+  color:var(--gold);letter-spacing:.5px;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-right:125px}
+.head-badges{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.num{
+  position:absolute;right:46px;top:40px;
+  color:var(--muted);font:18px/1.6 Georgia,serif;letter-spacing:3px;
+}
+.flex{display:flex;align-items:center;justify-content:space-between}
+.small{font-size:17px;line-height:1.52}
+.pos{position:absolute}
+
+/* Board 01: Cover */
+.hero{background:radial-gradient(ellipse at 74% 68%,#fbf2dc,#e7d4ae 72%,#d6b889)}
+.hero .sub{font:italic 32px Georgia,serif;color:#89301e;margin-top:8px}
+.medal{
+  position:absolute;left:910px;top:-44px;width:740px;height:740px;
+  background:radial-gradient(circle at 50% 56%,#c94d34,#8b2218 68%);
+  border-radius:50%;
+  box-shadow:0 0 0 9px #e7c27a,0 0 0 12px #7c3523,0 0 0 30px rgba(168,52,40,.12),0 0 0 32px #9e7444;
+}
+.hero .heroArt{position:absolute;inset:0}
+.heroArt img{position:absolute;bottom:76px;filter:drop-shadow(7px 15px 9px rgba(46,18,8,.42))}
+.heroArt:before{
+  content:"";position:absolute;left:780px;bottom:52px;width:980px;height:96px;border-radius:50%;
+  background:#3e150b;box-shadow:inset 0 8px 0 #b34928,inset 0 13px 0 #661d13,0 9px 0 #2f1006,0 22px 22px rgba(60,34,10,.32);
+}
+.hero .copy{position:relative;width:730px;padding:10px 0 0 14px;z-index:2}
+.hero .copy p{max-width:640px;color:#4f3c2e;font-size:21px;line-height:1.68}
+.hero-stats{display:flex;gap:14px;margin-top:26px;flex-wrap:wrap}
+.stat-pill{
+  padding:6px 14px;border-radius:5px;border:1px solid rgba(104,76,46,.38);
+  background:rgba(255,250,240,.65);color:#2c1e12;font:16px/1.3 'Microsoft YaHei',sans-serif;
+}
+.stat-pill b{color:#a83428;font-family:Georgia,serif;margin-right:4px}
+
+/* Board 02: Analysis */
+.background{width:430px;position:relative;z-index:2}
+.background .flex{gap:18px;justify-content:flex-start;margin:20px 0}
+.background img{width:124px;height:124px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.background h3{font-size:22px;margin-bottom:6px;color:#f7eedc}
+.panel{border:1px solid var(--line);border-radius:6px;outline:1px solid rgba(247,238,220,.14);outline-offset:4px;background:rgba(255,244,224,.07);padding:14px 16px}
+.analysis{position:absolute;left:512px;top:38px;width:1236px;z-index:2}
+.flow{display:grid;grid-template-columns:360px 270px 264px 236px;gap:34px;align-items:center;margin-top:24px;position:relative}
+.flow .panel{height:106px;display:flex;align-items:center;gap:13px}
+.flow b{font-weight:normal;font-size:22px;white-space:nowrap;font-family:STZhongsong,SimSun,serif;color:var(--gold)}
+.flow .panel p{border-left:1px solid var(--line);padding-left:12px;font-size:17px}
+.flow>p{padding:0 10px;font-size:18px}
+.flow .panel:last-child{background:rgba(216,166,72,.12);color:#f7eedc}
+.connect{position:absolute;inset:0;pointer-events:none;stroke:rgba(222,202,172,.45);stroke-width:1.3;fill:none}
+.axis{display:grid;grid-template-columns:360px 270px 264px 236px;gap:34px;text-align:center;margin-top:22px}
+.axis em{display:block;font:italic 16px Georgia,serif;color:var(--muted);margin-top:2px}
+
+/* Standard 3-Column Boards */
+.columns{display:grid;grid-template-columns:repeat(3,1fr);gap:38px;margin-top:22px;position:relative;z-index:2}
+.col+.col{border-left:1px solid var(--line);padding-left:30px}
+.col-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.col h3{font-size:25px}
+.col p{font-size:18px;line-height:1.56;min-height:84px}
+.col .shot{
+  width:100%;height:310px;margin-top:14px;border-radius:8px;
+  border:1px solid var(--line);overflow:hidden;background:rgba(20,16,12,.14);
+}
+.col .shot img{width:100%;height:100%;object-fit:cover}
+.col .shot.contain img{object-fit:contain;background:#242124}
+
+/* Board 04: Styleboard + Metric Scale + Redlines */
+.sb-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:42px;margin-top:22px;position:relative;z-index:2}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:12px}
+.sw{height:84px;border-radius:6px;padding:8px 9px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid rgba(255,255,255,.22);font:14px/1.25 'Microsoft YaHei',sans-serif}
+.sw code{font:13px Georgia,monospace;opacity:.9}
+.scale-box{margin-top:18px;padding:16px 18px;border:1px solid var(--line);border-radius:8px;background:rgba(255,244,224,.06)}
+.scale-bars{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;height:142px;margin-top:10px;padding:0 12px 6px;border-bottom:2px solid var(--gold)}
+.sbar{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}
+.sbar .bar{width:46%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#d8a648,#a83428);min-height:14px}
+.sbar span{font-size:15px;color:#f7eedc;white-space:nowrap}
+.sbar small{font:14px Georgia,serif;color:var(--gold)}
+.redlines{display:grid;gap:12px}
+.rl-card{padding:13px 16px;border-radius:8px;border:1px solid var(--line);background:rgba(255,244,224,.06)}
+.rl-card h4{color:var(--gold);margin-bottom:5px;display:flex;align-items:center;justify-content:space-between}
+.rl-card p{font-size:17px;line-height:1.5}
+.tile-strip{width:100%;height:112px;object-fit:cover;border-radius:6px;border:1px solid var(--line);margin-top:12px}
+
+/* Board 10: Tech Architecture + Pitfalls */
+.tech-wrap{display:grid;grid-template-columns:1.35fr 0.65fr;gap:34px;margin-top:20px;position:relative;z-index:2}
+.pitfalls{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pit{border-top:2px solid var(--gold);padding:12px 14px;background:rgba(255,244,224,.05);border-radius:0 0 6px 6px}
+.pit h4{color:var(--gold);font-size:21px;margin-bottom:6px}
+.pit p{font-size:17px;line-height:1.5}
+.mod-chain{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:16px}
+.mod{border:1px solid var(--line);border-radius:6px;padding:9px 8px;text-align:center;background:rgba(255,244,224,.06)}
+.mod b{display:block;font:bold 15px Georgia,monospace;color:var(--gold);margin-bottom:3px}
+.mod span{font-size:14px;color:var(--muted)}
+.tech-side{display:flex;flex-direction:column;gap:10px}
+.tech-side .shot{width:100%;height:336px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.tech-side .shot img{width:100%;height:100%;object-fit:cover}
+.tech-side small{font-size:16px;color:var(--muted);line-height:1.45}
+
+/* Board 11: 4-Shot Museum Showcase Gallery */
+.gallery4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:24px;position:relative;z-index:2}
+.gcard{display:flex;flex-direction:column;gap:10px}
+.gcard .gshot{width:100%;height:328px;border-radius:8px;overflow:hidden;border:1px solid var(--line);box-shadow:0 10px 24px rgba(44,30,18,.14)}
+.gcard .gshot img{width:100%;height:100%;object-fit:cover}
+.gcard h3{font-size:22px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.gcard p{font-size:16.5px;line-height:1.48}
+
+footer{display:flex;justify-content:space-between;padding:8px 0 56px;font-size:14px;opacity:.85}
+dialog{padding:0;background:rgba(16,13,11,.94);color:#f7eedc;border:0;width:100vw;max-width:none;height:100dvh;max-height:none;overflow:hidden}
+dialog::backdrop{background:#120f0d}
+.tools{
+  position:absolute;bottom:16px;left:50%;transform:translateX(-50%);
+  display:flex;background:#2a211b;border:1px solid rgba(216,166,72,.35);
+  white-space:nowrap;align-items:center;gap:18px;padding:9px 20px;border-radius:30px;z-index:4;
+}
+.tools button{font-size:20px;color:#f7eedc}
+.tools button:hover{color:#e4b373}
+.tools output{font:15px Georgia,serif;min-width:60px;text-align:center}
+.viewer{height:calc(100% - 82px);overflow:auto;display:grid;place-items:center}
+.viewer .board{position:absolute;box-shadow:none}
+.viewer>div{position:relative}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:780px){
+  .top,main,footer{width:95%}
+  header{height:56px}
+  header i,.top p{display:none}
+  nav{gap:12px;font-size:12px}
+  header b{font-size:18px}
+  .top{padding:26px 0 18px}
+  .tools{gap:10px}
+  article.away{opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <a href="#top"><b>__BRAND__</b><i>__EN__</i></a>
+  <nav>__NAV__<button id="theme" aria-label="切换深浅色" title="切换深浅色">◐</button></nav>
+</header>
+<div class="top" id="top">
+  <div>
+    <span class="eyebrow">WORKS　/　__CATEGORY__</span>
+    <h1>__BRAND__</h1>
+  </div>
+  <div>
+    <p>__SUB__<br>横版 11 块展板　·　点击展板放大　·　方向键 ← → 翻页</p>
+    <div class="legend-bar">
+      <span class="badge b-real">真文物</span>
+      <span class="badge b-infer">史实推断</span>
+      <span class="badge b-art">艺术演绎</span>
+    </div>
+  </div>
+</div>
+<main></main>
+<footer>
+  <span>__BRAND__　·　马王堆 3D 纸艺微缩世界（v1–v61 创作全流程作品集）</span>
+  <a href="#top">回到顶部 ↑</a>
+</footer>
+<dialog aria-label="展板大图">
+  <div class="viewer"><div></div></div>
+  <div class="tools">
+    <button data-act="prev" aria-label="上一张">←</button>
+    <output></output>
+    <button data-act="next" aria-label="下一张">→</button>
+    <button data-act="minus" aria-label="缩小">−</button>
+    <button data-act="plus" aria-label="放大">＋</button>
+    <button data-act="close" aria-label="关闭">×</button>
+  </div>
+</dialog>
+<script>
+const $=s=>document.querySelector(s),main=$('main'),boards=[];
+const project=__DATA__;
+const esc=t=>String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const pic=(n,style='',alt='')=>'<img draggable="false" alt="'+esc(alt)+'" style="'+style+'" src="'+project.files[n]+'">';
+const badgeHtml=b=>{
+  if(!b)return '';
+  const cls=b==='真文物'?'b-real':(b==='史实推断'?'b-infer':'b-art');
+  return '<span class="badge '+cls+'">'+esc(b)+'</span>';
+};
+const badgesHtml=arr=>(arr||[]).map(badgeHtml).join('');
+const heading=(a,b,thesis,badges)=>'<div class="head-row"><h2>'+esc(a)+'<i>'+esc(b)+'</i></h2><div class="head-badges">'+badgesHtml(badges)+'</div></div>'+(thesis?'<div class="thesis">'+esc(thesis)+'</div>':'');
+
+function board(id,label,cls,body){
+  const n=boards.length+1, el=document.createElement('article');
+  el.id=id; el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-label','放大 '+label);
+  el.innerHTML='<section class="board '+cls+'">'+body+(n>1?'<span class="num">'+String(n).padStart(2,'0')+'　/　'+String(project.boards.length).padStart(2,'0')+'</span>':'')+'</section>';
+  main.append(el); boards.push(el);
+  el.onclick=()=>openBoard(n-1);
+  el.onkeydown=e=>{if(!dlg.open&&['Enter',' '].includes(e.key)){e.preventDefault();el.click();}};
+}
+
+project.boards.forEach((b,i)=>{
+  const add=(cls,html)=>board('panel-'+(i+1),b.title,cls,html);
+  if(b.type==='cover'){
+    const positions=['width:295px;left:835px;bottom:108px','width:320px;left:1405px;bottom:96px','width:360px;left:1098px;bottom:68px'];
+    return add('hero paper',`
+      <div class="medal"></div>
+      <svg class="pos" style="inset:0" width="1800" height="640" fill="none" stroke="#efc787" stroke-width="2" opacity=".68">
+        <circle cx="1280" cy="326" r="340"/><circle cx="1280" cy="326" r="324" stroke-dasharray="3 11" stroke-width="6"/>
+        <path d="M910 268 Q1150 -14 1510 102 T1830 115 M663 499 Q958 615 1283 477 T1810 358"/>
+      </svg>
+      <div class="heroArt">${b.images.map((n,j)=>pic(n,positions[j]+';max-height:460px',b.title)).join('')}</div>
+      <div class="copy">
+        <div style="letter-spacing:5px;font-size:19px;color:#7a4e2c">${esc(b.tag)}</div>
+        <h2 style="margin-top:46px;font-size:112px;line-height:1.08;letter-spacing:8px;color:#2c1e12">${esc(b.title)}</h2>
+        <div class="sub">${esc(b.en)}</div>
+        <div style="margin-top:34px">
+          <h3 style="font-size:28px;color:#8c2a1e">${esc(project.subtitle)}</h3>
+          <p style="margin-top:10px">${esc(b.text)}</p>
+        </div>
+        <div class="hero-stats">${(b.stats||[]).map(s=>'<span class="stat-pill"><b>'+esc(s[0])+'</b>'+esc(s[1])+'</span>').join('')}</div>
+      </div>`);
+  }
+  if(b.type==='analysis'){
+    const issues=b.rows.map(row=>row.map(esc));
+    return add('',`
+      <div class="background">
+        <h2>${esc(b.title)}<i>${esc(b.en)}</i></h2>
+        <div class="thesis" style="font-size:19px;margin-top:10px">${esc(b.thesis)}</div>
+        <p class="small" style="margin-top:12px">${esc(b.text)}</p>
+        ${b.refs.map(r=>'<div class="flex">'+pic(r.image,'',r.title)+'<div><h3>'+esc(r.title)+' '+badgeHtml(r.badge)+'</h3><p class="small">'+esc(r.text)+'</p></div></div>').join('')}
+      </div>
+      <div class="analysis">
+        <h2>问题拆解与设计转化<i>Problem Analysis</i></h2>
+        <svg class="connect" width="1236" height="540">${[136,274,412].map(y=>'<path d="M364 '+y+'h34m270 0h34m264 0h34"/><circle cx="398" cy="'+y+'" r="3"/>').join('')}</svg>
+        ${issues.map(a=>'<div class="flow"><div class="panel"><b>'+a[0]+'</b><p class="small">'+a[1]+'</p></div><p>'+a[2]+'</p><p style="color:#f5dda8">'+a[3]+'</p><div class="panel small">'+a[4]+'</div></div>').join('')}
+        <div class="axis">${['设计难点|Challenges','特征提取|Features','核心问题|Questions','设计转化|Response'].map(a=>'<h4>'+a.split('|')[0]+'<em>'+a.split('|')[1]+'</em></h4>').join('')}</div>
+      </div>`);
+  }
+  if(b.type==='styleboard'){
+    return add('',heading(b.title,b.en,b.thesis,b.badges)+`
+      <div class="sb-grid">
+        <div>
+          <h3 style="font-size:22px;color:var(--gold)">锁定六色风格板（与游戏统一）</h3>
+          <div class="swatches">
+            ${b.swatches.map(s=>'<div class="sw" style="background:'+esc(s.hex)+';color:'+(s.dark?'#2c1e12':'#f7eedc')+'"><span>'+esc(s.name)+'</span><code>'+esc(s.hex)+'</code></div>').join('')}
+          </div>
+          <div class="scale-box">
+            <h4 style="color:var(--gold);font-size:20px">真实米制标尺统一（1m = 1.8u）</h4>
+            <div class="scale-bars">
+              ${b.scales.map(sc=>'<div class="sbar"><small>'+esc(sc.val)+'</small><div class="bar" style="height:'+Math.round(sc.pct*0.92)+'px"></div><span>'+esc(sc.label)+'</span></div>').join('')}
+            </div>
+          </div>
+        </div>
+        <div class="redlines">
+          ${b.rules.map(r=>'<div class="rl-card"><h4>'+esc(r.title)+' '+badgeHtml(r.badge)+'</h4><p>'+esc(r.text)+'</p></div>').join('')}
+          ${b.tileImage?pic(b.tileImage,'','五类无缝地面贴图').replace('<img ','<img class="tile-strip" '):''}
+        </div>
+      </div>`);
+  }
+  if(b.type==='tech'){
+    return add('',heading(b.title,b.en,b.thesis,b.badges)+`
+      <div class="tech-wrap">
+        <div>
+          <div class="pitfalls">
+            ${b.pitfalls.map(p=>'<div class="pit"><h4>'+esc(p.title)+'</h4><p>'+esc(p.text)+'</p></div>').join('')}
+          </div>
+          <div class="mod-chain">
+            ${b.modules.map(m=>'<div class="mod"><b>'+esc(m[0])+'</b><span>'+esc(m[1])+'</span></div>').join('')}
+          </div>
+        </div>
+        <div class="tech-side">
+          <div class="shot">${pic(b.sideImage,'',b.sideCaption)}</div>
+          <small>${badgeHtml(b.sideBadge)}　${esc(b.sideCaption)}</small>
+        </div>
+      </div>`);
+  }
+  if(b.type==='gallery4'){
+    return add('paper',heading(b.title,b.en,b.thesis,b.badges)+`
+      <div class="gallery4">
+        ${b.items.map(it=>'<div class="gcard"><div class="gshot">'+pic(it.image,'',it.title)+'</div><h3><span>'+esc(it.title)+'</span>'+badgeHtml(it.badge)+'</h3><p>'+esc(it.text)+'</p></div>').join('')}
+      </div>`);
+  }
+  // Default 3-column board
+  return add(b.light===false?'':'paper',heading(b.title,b.en,b.thesis,b.badges)+
+    '<div class="columns">'+b.items.map((r,j)=>
+      '<div class="col"><div class="col-head"><h3>0'+(j+1)+'　'+esc(r.title)+'</h3>'+badgeHtml(r.badge)+'</div>'+
+      '<p>'+esc(r.text)+'</p>'+
+      '<div class="shot'+(r.contain?' contain':'')+'">'+pic(r.image,'',r.title)+'</div></div>'
+    ).join('')+'</div>');
+});
+
+const dlg=$('dialog'),surface=$('.viewer>div');let active=0,zoom=1;
+function resize(){
+  boards.forEach(el=>el.firstChild.style.transform='scale('+el.clientWidth/1800+')');
+  if(dlg.open){
+    let scale=Math.min(innerWidth*.97/1800,(innerHeight-95)/640)*zoom;
+    surface.style.width=1800*scale+'px';surface.style.height=640*scale+'px';
+    surface.firstChild.style.transform='scale('+scale+')';
+  }
+}
+function openBoard(i){
+  active=(i+boards.length)%boards.length;zoom=1;
+  surface.replaceChildren(boards[active].firstChild.cloneNode(true));
+  $('output').textContent=(active+1)+' / '+boards.length;
+  if(!dlg.open){dlg.showModal();dlg.querySelector('[data-act=next]').focus({preventScroll:true});}
+  resize();$('.viewer').scrollTo(0,0);
+}
+function action(a){
+  if(a==='close')dlg.close();
+  else if(a==='prev'||a==='next')openBoard(active+(a==='prev'?-1:1));
+  else{zoom=Math.min(6,Math.max(1,zoom*(a==='plus'?1.5:1/1.5)));resize();}
+}
+dlg.onclick=e=>{if(e.target.dataset.act)action(e.target.dataset.act);else if(e.target===$('.viewer'))dlg.close();};
+dlg.onkeydown=e=>{let a={ArrowLeft:'prev',ArrowRight:'next','+':'plus','=':'plus','-':'minus'}[e.key];if(a){e.preventDefault();action(a);}};
+document.addEventListener('keydown',e=>{
+  if(dlg.open)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'){
+    const cur=boards.findIndex(b=>b.getBoundingClientRect().top>=-80);
+    if(cur>=0&&cur<boards.length-1){e.preventDefault();boards[cur+1].scrollIntoView({behavior:'smooth',block:'center'});}
+  }else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){
+    const cur=boards.findIndex(b=>b.getBoundingClientRect().top>=-80);
+    if(cur>0){e.preventDefault();boards[cur-1].scrollIntoView({behavior:'smooth',block:'center'});}
+  }
+});
+$('#theme').onclick=()=>document.body.classList.toggle('dark');
+let ticking=false;
+function focusBoard(){
+  for(const b of boards){
+    const r=b.getBoundingClientRect();
+    b.classList.toggle('away',innerWidth>780&&(r.top>innerHeight*.83||r.bottom<innerHeight*.17));
+  }
+  ticking=false;
+}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(focusBoard);}},{passive:true});
+addEventListener('resize',resize);resize();focusBoard();
+</script>
+</body>
+</html>

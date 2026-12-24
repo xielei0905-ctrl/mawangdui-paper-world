@@ -1,0 +1,35 @@
+{
+  "world_bounds": { "x0": -92, "x1": 92, "z0": -82, "z1": 82 },
+  "walk_bounds":  { "x0": -62, "x1": 64, "z0": -64, "z1": 52 },
+  "scale_units_per_meter": 1.8,
+  "palette": {
+    "cream_paper": "#f7eedc",
+    "rammed_earth": "#d4be96",
+    "vermilion": "#a83428",
+    "celadon_jade": "#3e8c92",
+    "ink_black": "#2c1e12",
+    "burnished_gold": "#d8a648"
+  },
+  "quadrants": [
+    { "id": "nw", "role": "生活烟火区（如灶房/作坊）", "ground": "rammed_earth_tile", "warp": [-26, -20] },
+    { "id": "ne", "role": "核心围合府邸区（可开关大门 + 青砖院 + 后园）", "ground": "blue_brick_tile + rammed_earth_tile", "warp": [34, -25.8] },
+    { "id": "sw", "role": "园林水景游赏区（荷花池 + 木拱桥 + 木栈桥）", "ground": "grass_ground_tile + sand_shore_tile", "warp": [-26, 22] },
+    { "id": "se", "role": "礼制终章中轴区（紧凑云纹广场 + 7m 双阙半透明淡出 + 祭坛）", "ground": "cloud_plaza_tile + sand_shore_tile", "warp": [36, 32.8] }
+  ],
+  "camera_defaults": {
+    "fov": 26,
+    "default_pitch_deg": 49,
+    "default_dist": 28,
+    "ceremonial_zone_auto_boost": 21,
+    "ceremonial_zone_pitch_deg": 38.5
+  },
+  "webgl_safeguards": {
+    "use_post_default": false,
+    "preserve_drawing_buffer": false,
+    "max_point_lights": 1,
+    "ground_tile_grid": "2x2 of 1024x1024 POT MeshLambertMaterial + textureless safety plane",
+    "standee_alpha_test": 0.35,
+    "faded_standee_alpha_test": 0.05,
+    "faded_standee_opacity": 0.36
+  }
+}

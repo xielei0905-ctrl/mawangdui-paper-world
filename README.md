@@ -4,7 +4,12 @@
 
 ## 在线体验
 - **🐾 3D 纸艺微缩世界主页**：https://xielei0905-ctrl.github.io/mawangdui-paper-world/
-- **🎨 11 块创作全流程交互展板**：https://xielei0905-ctrl.github.io/mawangdui-paper-world/portfolio.html
+- **🎨 11 块创作全流程交互作品集展板**：https://xielei0905-ctrl.github.io/mawangdui-paper-world/portfolio.html
+
+## 🧩 复用同款 Skill（`han-paper-diorama`）
+本项目已将整套方法论、哑光卡纸风格板、AI 提示词与去白边脚本、WebGL 防黑屏工程铁律及零依赖单文件打包工具整理为标准 Antigravity Skill，可用于任意博物馆、朝代或非遗主题的 3D 纸艺微缩世界创作：
+- **Skill 入口文档**：[.agents/skills/han-paper-diorama/SKILL.md](./.agents/skills/han-paper-diorama/SKILL.md)
+- **一键下载 Skill 压缩包**：[skills/han-paper-diorama-skill.zip](./skills/han-paper-diorama-skill.zip)（解压至 `~/.gemini/config/skills/` 或项目 `.agents/skills/` 即可启用）
 
 ## 核心特色
 - **2×2 四宫格无缝沙盘**：十字大道与环路串联西北「轪侯灶房」、东北「轪侯府邸」、西南「汉府游园」、东南「湘水天门」，支持 360° 环视、点击绕障漫游与手机端虚拟摇杆。
