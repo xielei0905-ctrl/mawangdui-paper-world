@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="description" content="漆上狸猫 · 马王堆汉墓 3D 纸艺微缩世界，交互式四宫格立体探索、文物图鉴与拍照模式。">
+<title>漆上狸猫 · 马王堆 3D 纸艺微缩世界</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%232c1e12' stroke='%23d8a648' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-size='28' fill='%23f7eedc' font-family='serif'%3E狸%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --paper: #f7eedc;
+    --earth: #d4be96;
+    --vermilion: #a83428;
+    --teal: #3e8c92;
+    --ink: #2c1e12;
+    --gold: #d8a648;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; width: 100%; height: 100%; overflow: hidden;
+    background: var(--earth);
+    font-family: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
+    color: var(--ink);
+  }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+
+  /* Opening Ceremony Title Cover Overlay */
+  .cover-overlay {
+    position: fixed; inset: 0; z-index: 40;
+    background: radial-gradient(circle at 50% 42%, rgba(44, 30, 18, 0.72), rgba(20, 14, 10, 0.90));
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.75s ease, visibility 0.75s ease;
+    backdrop-filter: blur(4px);
+  }
+  .cover-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .cover-card {
+    background: var(--paper);
+    border: 2px solid var(--gold);
+    box-shadow: 0 22px 60px rgba(10, 6, 4, 0.65), inset 0 0 0 6px var(--paper), inset 0 0 0 7px rgba(168, 52, 40, 0.45);
+    border-radius: 8px;
+    padding: 36px 46px;
+    text-align: center;
+    max-width: 90vw;
+  }
+  .cover-title { font-size: 38px; font-weight: 700; letter-spacing: 0.24em; color: var(--ink); margin: 0 0 8px; }
+  .cover-sub { font-size: 13px; letter-spacing: 0.16em; color: #6e5236; margin-bottom: 18px; }
+  .palette-strip { display: flex; justify-content: center; gap: 8px; margin-bottom: 24px; }
+  .swatch { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(44, 30, 18, 0.35); }
+  .start-btn {
+    background: linear-gradient(180deg, #b83c2e 0%, var(--vermilion) 100%);
+    color: var(--paper);
+    border: 1.5px solid var(--gold);
+    border-radius: 6px;
+    padding: 12px 34px;
+    font-family: inherit; font-size: 16px; font-weight: 700; letter-spacing: 0.18em;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(168, 52, 40, 0.38);
+    transition: transform 0.16s, box-shadow 0.16s;
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(168, 52, 40, 0.48); }
+
+  /* HUD Panels */
+  .hud-top-left {
+    position: fixed; top: 14px; left: 14px; z-index: 20;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .hud-top-right {
+    position: fixed; top: 14px; right: 14px; z-index: 20;
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .hud-hidden { opacity: 0 !important; pointer-events: none !important; transform: translateY(-8px); }
+
+  .paper-pill {
+    background: rgba(247, 238, 220, 0.93);
+    border: 1px solid rgba(110, 78, 42, 0.35);
+    box-shadow: 0 3px 12px rgba(10, 8, 6, 0.25), inset 0 1px 0 rgba(255, 252, 244, 0.85);
+    border-radius: 5px;
+    padding: 5px 9px;
+    font-size: 12px; letter-spacing: 0.04em; color: var(--ink);
+    display: inline-flex; align-items: center; gap: 6px;
+    backdrop-filter: blur(4px);
+  }
+  .chapter-badge { font-weight: 700; }
+  .chapter-badge .sep { color: var(--gold); margin: 0 2px; }
+  .progress-pill { font-size: 12px; color: #644b33; }
+
+  .paper-btn {
+    background: rgba(247, 238, 220, 0.92);
+    border: 1px solid rgba(110, 78, 42, 0.35);
+    box-shadow: 0 2px 8px rgba(10, 8, 6, 0.25);
+    border-radius: 4px;
+    padding: 5px 8px;
+    font-family: inherit; font-size: 12px; font-weight: 600; color: var(--ink);
+    cursor: pointer;
+    transition: background 0.16s, transform 0.12s, border-color 0.16s;
+  }
+  .paper-btn:hover { background: #fff9ec; border-color: var(--gold); }
+  .paper-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .paper-btn.active { background: var(--vermilion); color: var(--paper); border-color: var(--gold); }
+
+  /* Museum Relic Discovery Card */
+  .relic-card {
+    position: fixed; top: 68px; right: 16px; z-index: 30;
+    width: 310px; max-width: 88vw;
+    background: rgba(247, 238, 220, 0.97);
+    border: 1.5px solid var(--gold);
+    box-shadow: 0 12px 32px rgba(20, 12, 6, 0.38);
+    border-radius: 7px;
+    padding: 14px 16px;
+    opacity: 0; transform: translateX(18px); pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.28s ease;
+  }
+  .relic-card.visible { opacity: 1; transform: translateX(0); pointer-events: auto; }
+  .relic-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .relic-badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px;
+    background: var(--vermilion); color: var(--paper); letter-spacing: 0.08em;
+  }
+  .relic-badge[data-tag="史实推断"] { background: var(--teal); }
+  .relic-badge[data-tag="艺术演绎"] { background: #7a5c38; }
+  .relic-close {
+    background: none; border: none; font-size: 16px; color: #7a5c38; cursor: pointer; padding: 0 4px;
+  }
+  .relic-title { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+  .relic-fact { font-size: 12.5px; line-height: 1.6; color: #4a3522; }
+
+  /* Bottom HUD + NPC Speech Bubble */
+  .hud-bottom {
+    position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+    z-index: 20;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    pointer-events: none; max-width: 92vw;
+    transition: opacity 0.35s ease;
+  }
+  .npc-bubble {
+    background: rgba(247, 238, 220, 0.96);
+    color: var(--ink);
+    border: 1.5px solid var(--vermilion);
+    border-radius: 14px;
+    padding: 6px 15px;
+    font-size: 12.5px;
+    box-shadow: 0 4px 14px rgba(20, 12, 6, 0.28);
+    opacity: 0; transform: translateY(6px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .npc-bubble.visible { opacity: 1; transform: translateY(0); }
+
+  .interact-prompt {
+    background: rgba(44, 30, 18, 0.92);
+    color: var(--paper);
+    border: 1px solid var(--gold);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 13px; letter-spacing: 0.08em;
+    opacity: 0; transform: translateY(6px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    pointer-events: none; cursor: pointer;
+  }
+  .interact-prompt.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .story-wrap {
+    display: flex; align-items: center; gap: 6px; pointer-events: auto;
+    background: rgba(247, 238, 220, 0.92);
+    border: 1px solid rgba(110, 78, 42, 0.35);
+    box-shadow: 0 3px 14px rgba(8, 6, 4, 0.25);
+    border-radius: 16px;
+    padding: 4px 10px;
+    transition: all 0.2s ease;
+  }
+  .story-wrap.collapsed .story-bar { display: none; }
+  .story-bar {
+    font-size: 11.5px; color: var(--ink); text-align: center; max-width: 68vw;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .story-toggle {
+    background: none; border: none; color: #6e5236; font-family: inherit;
+    font-size: 11.5px; font-weight: 700; cursor: pointer; padding: 1px 4px;
+  }
+  .menu-wrap { position: relative; }
+  .menu-dropdown {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 35;
+    display: none; flex-direction: column; gap: 5px; min-width: 122px;
+    background: rgba(247, 238, 220, 0.97); border: 1.5px solid var(--gold);
+    border-radius: 8px; padding: 7px;
+    box-shadow: 0 10px 28px rgba(20, 12, 6, 0.36);
+  }
+  .menu-dropdown.open { display: flex; }
+  .menu-dropdown .paper-btn { width: 100%; text-align: left; }
+  .controls-hint {
+    font-size: 10.5px; color: rgba(247, 238, 220, 0.88);
+    background: rgba(28, 20, 14, 0.65);
+    padding: 3px 10px; border-radius: 12px; letter-spacing: 0.05em; text-align: center;
+  }
+
+  /* Photo Mode Minimal Bar */
+  .photo-bar {
+    position: fixed; bottom: 20px; right: 20px; z-index: 35;
+    display: flex; gap: 8px;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+  }
+  .photo-bar.visible { opacity: 1; pointer-events: auto; }
+
+  /* Floating Non-Blocking 3D Puzzle Toast */
+  .puzzle-toast {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%) translateY(-8px);
+    z-index: 30; max-width: 90vw; padding: 8px 18px; border-radius: 20px;
+    font-size: 13px; font-weight: 700; text-align: center;
+    background: rgba(44, 30, 18, 0.94); color: var(--gold); border: 1.5px solid var(--gold);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+    opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .puzzle-toast[data-kind="warn"] { background: rgba(168, 52, 40, 0.95); color: var(--paper); border-color: var(--paper); }
+  .puzzle-toast[data-kind="win"] { background: linear-gradient(90deg, #a83428, #c64b36); color: var(--paper); border-color: var(--gold); }
+  .puzzle-toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Bottom-Right Circular Papercraft Minimap */
+  .minimap-wrap {
+    position: fixed; right: 16px; bottom: 16px; z-index: 22;
+    width: 132px; height: 132px; border-radius: 50%;
+    background: var(--paper); border: 2.5px solid var(--gold);
+    box-shadow: 0 6px 20px rgba(20, 12, 6, 0.38), inset 0 0 0 2px rgba(168, 52, 40, 0.35);
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.35s ease;
+  }
+  .minimap-wrap canvas { width: 124px; height: 124px; border-radius: 50%; cursor: default; }
+
+  /* Shared Han Cream-Paper Modal (Codex + Han Traditional Games) */
+  .han-modal {
+    position: fixed; inset: 0; z-index: 42;
+    background: rgba(20, 14, 10, 0.66); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.24s ease, visibility 0.24s ease;
+  }
+  .han-modal.visible { opacity: 1; visibility: visible; pointer-events: auto; }
+  .han-panel {
+    background: var(--paper); border: 2px solid var(--gold); border-radius: 10px;
+    box-shadow: 0 20px 56px rgba(10, 6, 4, 0.6), inset 0 0 0 5px var(--paper), inset 0 0 0 6px rgba(168, 52, 40, 0.32);
+    width: 640px; max-width: 94vw; max-height: 88vh; overflow-y: auto;
+    padding: 18px 22px 22px; color: var(--ink);
+  }
+  .han-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border-bottom: 1px solid rgba(110, 78, 42, 0.25); padding-bottom: 10px; margin-bottom: 14px;
+  }
+  .han-title { font-size: 17px; font-weight: 700; letter-spacing: 0.08em; }
+  .han-hbtns { display: flex; gap: 6px; align-items: center; }
+
+  /* Relic Codex Grid */
+  .cx-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (max-width: 580px) { .cx-grid { grid-template-columns: 1fr; } .minimap-wrap { width: 98px; height: 98px; } .minimap-wrap canvas { width: 90px; height: 90px; } }
+  .cx-card {
+    display: flex; gap: 10px; align-items: center; background: #fffaf0;
+    border: 1.5px solid rgba(110, 78, 42, 0.3); border-radius: 8px; padding: 10px;
+  }
+  .cx-card.got { border-color: var(--gold); background: linear-gradient(180deg, #fffdf7 0%, #f9edd4 100%); }
+  .cx-img-wrap {
+    width: 64px; height: 64px; flex: 0 0 64px; border-radius: 6px;
+    background: rgba(212, 190, 150, 0.35); display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .cx-img-wrap img { max-width: 56px; max-height: 56px; object-fit: contain; }
+  .cx-card.locked .cx-img-wrap img { filter: brightness(0) opacity(0.32); }
+  .cx-meta { flex: 1; min-width: 0; }
+  .cx-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+  .cx-zone { font-size: 10.5px; color: #7a5c38; }
+  .cx-title { font-size: 13.5px; font-weight: 700; margin-bottom: 3px; }
+  .cx-fact { font-size: 11.5px; line-height: 1.5; color: #543d26; }
+  .cx-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 12px; color: #6e5236; }
+
+  /* Han Traditional Games Styles */
+  .hg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 580px) { .hg-grid { grid-template-columns: 1fr; } }
+  .hg-card {
+    text-align: left; background: #fffaf0; border: 1.5px solid rgba(110, 78, 42, 0.32);
+    border-radius: 8px; padding: 12px; cursor: pointer; font-family: inherit; color: var(--ink);
+    transition: transform 0.14s, border-color 0.14s;
+  }
+  .hg-card:hover { transform: translateY(-2px); border-color: var(--vermilion); }
+  .hg-card.won { border-color: var(--gold); background: #fdf3dc; }
+  .hg-top { display: flex; justify-content: space-between; font-size: 11px; color: #7a5c38; margin-bottom: 6px; }
+  .hg-ok { color: var(--vermilion); }
+  .hg-name { font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+  .hg-desc { font-size: 11.5px; line-height: 1.5; color: #543d26; }
+  .hg-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 13px; }
+  .hg-canvas { display: block; margin: 0 auto 12px; border-radius: 8px; border: 1.5px solid var(--gold); max-width: 100%; height: auto; }
+  .hg-actions { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+  .hg-hint { font-size: 12.5px; background: rgba(212, 190, 150, 0.32); padding: 8px 12px; border-radius: 6px; margin: 10px 0; text-align: center; }
+  .lb-board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin: 8px 0; }
+  .lb-cell {
+    background: #fffaf0; border: 1.5px solid rgba(110, 78, 42, 0.35); border-radius: 6px;
+    min-height: 48px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  }
+  .lb-cell.bonus { background: #e8f5ef; border-color: var(--teal); }
+  .lb-cell.goal { background: #fbeae6; border-color: var(--vermilion); }
+  .lb-idx { font-size: 10.5px; font-weight: 700; color: #7a5c38; }
+  .lb-toks { font-size: 16px; line-height: 1; }
+  .lb-rods { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 8px 0; font-size: 12.5px; }
+  .lb-rod { padding: 3px 9px; border-radius: 4px; background: #2c1e12; color: #d8a648; font-weight: 700; }
+  .lb-rod.up { background: var(--vermilion); color: var(--paper); }
+
+  /* Mobile Virtual Joystick */
+  .joy-zone {
+    display: none; position: fixed; left: 20px; bottom: 86px; z-index: 25;
+    width: 96px; height: 96px; border-radius: 50%;
+    background: rgba(247, 238, 220, 0.28); border: 2px solid rgba(247, 238, 220, 0.6);
+    touch-action: none; align-items: center; justify-content: center;
+  }
+  .joy-zone.active { display: flex; }
+  .joy-knob {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(168, 52, 40, 0.85); border: 2px solid var(--gold); pointer-events: none;
+  }
+
+  @media (max-width: 720px) {
+    .hud-top-left { top: 8px; left: 8px; max-width: 48vw; }
+    .hud-top-right { top: 8px; right: 8px; max-width: 48vw; }
+    .paper-pill { padding: 4px 7px; font-size: 11px; }
+    .paper-btn { padding: 4px 6px; font-size: 11px; }
+    .story-bar { font-size: 11px; padding: 5px 10px; }
+    .controls-hint { display: none; }
+  }
+
+  #loading {
+    position: fixed; inset: 0; z-index: 50;
+    background: #1a120d;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    color: var(--paper); letter-spacing: 0.14em; font-size: 14px;
+    transition: opacity 0.5s ease;
+  }
+  #loading.done { opacity: 0; pointer-events: none; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./lib/three/three.module.js",
+    "papercraft/lib/paperkit-3d.js": "./lib/paperkit-3d.js?v=17",
+    "papercraft/": "./"
+  }
+}
+</script>
+</head>
+<body>
+<div id="loading">
+  <div style="font-size:24px; letter-spacing:0.25em; color:#d8a648;">漆上狸猫</div>
+  <div style="font-size:12px; opacity:0.75;">正在折叠马王堆 3D 纸艺建筑…</div>
+</div>
+
+<!-- Opening Ceremony Title Cover -->
+<div class="cover-overlay" id="coverOverlay">
+  <div class="cover-card">
+    <div class="cover-title">漆 上 狸 猫</div>
+    <div class="cover-sub">马王堆汉墓 3D 纸艺微缩世界 · 四区漫游与文物图鉴</div>
+    <div class="palette-strip" aria-hidden="true">
+      <span class="swatch" style="background:#f7eedc" title="奶油纸"></span>
+      <span class="swatch" style="background:#d4be96" title="夯土黄"></span>
+      <span class="swatch" style="background:#a83428" title="朱红"></span>
+      <span class="swatch" style="background:#3e8c92" title="青绿"></span>
+      <span class="swatch" style="background:#2c1e12" title="墨黑"></span>
+      <span class="swatch" style="background:#d8a648" title="鎏金"></span>
+    </div>
+    <button class="start-btn" id="btnStartWorld">展开微缩世界</button>
+  </div>
+</div>
+
+<div class="hud-top-left hud-hidden" id="hudTL">
+  <div class="paper-pill chapter-badge" id="chapterTitle">微缩世界 <span class="sep">/</span> 西北 · 轪侯灶房</div>
+  <div class="paper-pill progress-pill"><span id="progressLabel">点亮文物 0/10</span></div>
+  <div class="paper-pill progress-pill"><span id="puzzleProgress">3D 解谜 0/4</span></div>
+</div>
+
+<div class="hud-top-right hud-hidden" id="hudTR">
+  <button class="paper-btn active" data-ch="0" aria-label="前往西北轪侯灶房">灶房</button>
+  <button class="paper-btn" data-ch="1" aria-label="前往东北轪侯家宴">家宴</button>
+  <button class="paper-btn" data-ch="2" aria-label="前往西南汉府游园">游园</button>
+  <button class="paper-btn" data-ch="3" aria-label="前往东南湘水天门">天门</button>
+  <div class="menu-wrap">
+    <button class="paper-btn" id="btnMenuToggle" aria-label="展开功能菜单">☰ 菜单</button>
+    <div class="menu-dropdown" id="menuDropdown">
+      <button class="paper-btn" id="btnCodex" aria-label="打开十件文物图鉴册">📖 图鉴</button>
+      <button class="paper-btn" id="btnHanGames" aria-label="打开汉代传统游艺馆">🎮 游艺</button>
+      <button class="paper-btn" id="btnClue" aria-label="查看当前区域 3D 解谜线索">💡 线索</button>
+      <button class="paper-btn" id="btnFold" aria-label="展开或合拢全部微缩世界">展开</button>
+      <button class="paper-btn" id="btnWeather" aria-label="切换天气与四季">🌤 晴</button>
+      <button class="paper-btn" id="btnDayNight" aria-label="切换昼夜光影">☀ 昼</button>
+      <button class="paper-btn" id="btnQuality" aria-label="切换高清直出或移轴景深">高清直出</button>
+      <button class="paper-btn" id="btnPhoto" aria-label="进入拍照模式">📷 拍照</button>
+      <button class="paper-btn" id="btnAudio" aria-label="切换配乐开关">♪ 开</button>
+    </div>
+  </div>
+</div>
+
+<!-- Museum Relic Discovery Card -->
+<div class="relic-card" id="relicCard" role="dialog" aria-live="polite">
+  <div class="relic-head">
+    <span class="relic-badge" id="relicBadge">真文物</span>
+    <button class="relic-close" id="relicClose" aria-label="关闭图鉴">×</button>
+  </div>
+  <div class="relic-title" id="relicTitle">君幸食 · 狸猫纹漆食盘</div>
+  <div class="relic-fact" id="relicFact"></div>
+</div>
+
+<!-- Photo Mode Floating Controls -->
+<div class="photo-bar" id="photoBar">
+  <button class="paper-btn active" id="btnExportPng">导出 PNG</button>
+  <button class="paper-btn" id="btnExitPhoto">退出拍照</button>
+</div>
+
+<!-- Floating Non-Blocking 3D Puzzle Clue/Progress Toast -->
+<div class="puzzle-toast" id="puzzleToast" role="status" aria-live="polite"></div>
+
+<!-- Bottom-Right Circular Papercraft Minimap -->
+<div class="minimap-wrap hud-hidden" id="minimapWrap" aria-label="四区纸艺小地图">
+  <canvas id="minimapCanvas" width="124" height="124"></canvas>
+</div>
+
+<!-- 10-Relic Collection Codex Modal -->
+<div class="han-modal" id="codexModal" role="dialog" aria-modal="true">
+  <div class="han-panel">
+    <div class="han-head">
+      <div class="han-title">📖 马王堆文物收集图鉴册 <span id="codexCount" style="font-size:13px;color:#a83428;"></span></div>
+      <div class="han-hbtns">
+        <button class="paper-btn" id="btnCodexClose" aria-label="关闭图鉴册">×</button>
+      </div>
+    </div>
+    <div class="cx-grid" id="codexGrid"></div>
+    <div class="cx-foot">
+      <span>进度已自动存档至本地浏览器，刷新不丢失。</span>
+      <button class="paper-btn" id="btnResetSave">重置存档</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3 Han Traditional Mini-Games Modal (投壶 / 六博 / 捞瓜子) -->
+<div class="han-modal" id="hanGameModal" role="dialog" aria-modal="true">
+  <div class="han-panel">
+    <div class="han-head">
+      <div class="han-title" id="hanGameTitle">🎮 汉代游艺馆</div>
+      <div class="han-hbtns">
+        <button class="paper-btn" id="btnHanBack" style="display:none;">← 游艺馆</button>
+        <button class="paper-btn" id="btnHanClose" aria-label="关闭游艺馆">×</button>
+      </div>
+    </div>
+    <div id="hanGameBody"></div>
+  </div>
+</div>
+
+<div class="joy-zone" id="joyZone" aria-label="虚拟摇杆">
+  <div class="joy-knob" id="joyKnob"></div>
+</div>
+
+<div class="hud-bottom hud-hidden" id="hudBottom">
+  <div class="npc-bubble" id="npcBubble"></div>
+  <div class="interact-prompt" id="interactPrompt" role="button" tabindex="0">按 E 或点击交互</div>
+  <div class="story-wrap" id="storyWrap">
+    <div class="story-bar" id="storyBar">西北「轪侯灶房」：走近灶棚、粮仓与君幸食漆盘，点亮文物解锁图鉴。</div>
+    <button class="story-toggle" id="btnToggleStory" aria-label="收起或展开任务条">▾</button>
+  </div>
+  <div class="controls-hint">WASD / 点击漫步 · E 交互 · 拖拽环视 · 滚轮缩放</div>
+</div>
+
+<script>
+  if (location.protocol === 'file:') {
+    const el = document.getElementById('loading');
+    if (el) {
+      el.textContent = '';
+      const d = document.createElement('div');
+      d.style.cssText = 'color:#f5c878;padding:24px;text-align:center;line-height:1.7;';
+      d.textContent = '请双击「启动离线版.bat」或通过本地服务打开（http://127.0.0.1:8765/）。';
+      el.appendChild(d);
+    }
+  }
+  const showLoadErr = (msg) => {
+    const el = document.getElementById('loading');
+    if (el && !el.classList.contains('done')) {
+      el.textContent = '';
+      const d = document.createElement('div');
+      d.style.cssText = 'color:#f0a090;padding:24px;max-width:80vw;text-align:center;line-height:1.7;';
+      d.textContent = '页面加载出错：' + (msg || '请按 Ctrl+Shift+R 强制刷新重试');
+      el.appendChild(d);
+    }
+  };
+  window.addEventListener('error', (e) => showLoadErr(e.message));
+  window.addEventListener('unhandledrejection', (e) => showLoadErr(e.reason?.message || String(e.reason)));
+</script>
+<script type="module" src="./src/main.js?v=61"></script>
+</body>
+</html>
