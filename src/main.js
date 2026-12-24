@@ -17,9 +17,9 @@ import {
   PAPER_LIGHT,
 } from 'papercraft/lib/paperkit-3d.js';
 import { loadCutoutLibrary } from './cutouts.js?v=53';
-import { buildUnifiedWorld, ZONES, zoneForPos, WALK_BOUNDS } from './world.js?v=61';
+import { buildUnifiedWorld, ZONES, zoneForPos, WALK_BOUNDS } from './world.js?v=62';
 import { createAudio } from './audio.js?v=43';
-import { createHanGames } from './minigames.js?v=32';
+import { createHanGames } from './minigames.js?v=62';
 
 function showFatalError(msg) {
   const el = document.getElementById('loading');
@@ -447,6 +447,7 @@ async function boot() {
   const codexCount = document.getElementById('codexCount');
   const btnCodexClose = document.getElementById('btnCodexClose');
   const btnResetSave = document.getElementById('btnResetSave');
+  const btnResetLevels = document.getElementById('btnResetLevels');
   const minimapCanvas = document.getElementById('minimapCanvas');
   const minimapWrap = document.getElementById('minimapWrap');
   const minimapCtx = minimapCanvas?.getContext('2d');
@@ -465,7 +466,9 @@ async function boot() {
 
   // Save / Load (localStorage persistence so progress survives reloads!)
   const SAVE_KEY = 'mawangdui_limao_save_v1';
+  let suppressSave = false;
   function saveProgress() {
+    if (suppressSave) return;
     try {
       const payload = {
         discoveredIds: world.getDiscoveredIds(),
@@ -531,10 +534,34 @@ async function boot() {
   btnCodex?.addEventListener('click', () => { audio.unlock(); renderCodex(); codexModal?.classList.add('visible'); });
   btnCodexClose?.addEventListener('click', () => codexModal?.classList.remove('visible'));
   codexModal?.addEventListener('click', (e) => { if (e.target === codexModal) codexModal.classList.remove('visible'); });
-  btnResetSave?.addEventListener('click', () => {
+  function resetAllLevelsAndSave() {
+    audio.unlock();
+    suppressSave = true;
     try { localStorage.removeItem(SAVE_KEY); } catch {}
-    location.reload();
-  });
+    world.resetAllProgress();
+    isNight = false;
+    weatherIdx = 0;
+    world.setWeather('clear');
+    applyDayNight(world);
+    clickTarget = null;
+    stuckTime = 0;
+    const [sx, sz] = ZONES[0].warp;
+    heroPos.set(sx, world.groundYAt(sx, sz), sz);
+    resetTrail(sx, sz);
+    camTarget.set(sx, 0.8, sz - 1.5);
+    currentZone = ZONES[0];
+    codexModal?.classList.remove('visible');
+    relicCard?.classList.remove('visible');
+    menuDropdown?.classList.remove('open');
+    btnMenuToggle?.classList.remove('active');
+    renderCodex();
+    syncHUD();
+    suppressSave = false;
+    audio.flap(0.75, true, 0);
+    showPuzzleToast('🔄 已重置全部关卡、3D 解谜、文物与存档！', 'gold');
+  }
+  btnResetSave?.addEventListener('click', resetAllLevelsAndSave);
+  btnResetLevels?.addEventListener('click', resetAllLevelsAndSave);
 
   // 3 Han Traditional Mini-Games (投壶 / 六博 / 捞瓜子)
   const hanGames = createHanGames({

@@ -971,6 +971,7 @@ export function buildUnifiedWorld(scene, paper, audio, cutouts, roadImg = null, 
   // =========================================================================
   let carriedRelic = null; // null | 'seeds' | 'se_zither' | 'susha_gown'
   const deliveredSet = new Set();
+  const deliveryEntries = [];
   const DELIVERY_QUESTS = [
     { key: 'seeds',      itemName: '138 粒甜瓜子', ix: -25, iz: -14.5, npcName: '辛追夫人', nx: 34, nz: -41.8, clue: '辛追夫人想吃“胃里留了 138 粒的那样夏果”！' },
     { key: 'se_zither',  itemName: '二十五弦漆瑟', ix: 26,  iz: -35.8, npcName: '抚瑟乐女', nx: 26.5, nz: -42.5, clue: '抚瑟乐女少了一件“二十五根弦的黑漆乐器”！' },
@@ -1017,6 +1018,7 @@ export function buildUnifiedWorld(scene, paper, audio, cutouts, roadImg = null, 
       },
     };
     interactables.push(delivInter);
+    deliveryEntries.push({ key: q.key, pickInter, pickRing, delivInter, delivRing });
   }
 
   // =========================================================================
@@ -1025,6 +1027,7 @@ export function buildUnifiedWorld(scene, paper, audio, cutouts, roadImg = null, 
   const lampStandState = [0, 1, 0, 1];
   const lampStandHalos = [];
   const lampStandRings = [];
+  const lampStandInters = [];
   const toggleStandAt = (idx) => {
     lampStandState[idx] = 1 - lampStandState[idx];
     const next = (idx + 1) % 4;
@@ -1075,6 +1078,7 @@ export function buildUnifiedWorld(scene, paper, audio, cutouts, roadImg = null, 
   ];
   let starStep = 0;
   const starRings = [];
+  const starInters = [];
   const starLinePts = [];
   const starLineMat = new THREE.LineBasicMaterial({ color: '#ffe078', transparent: true, opacity: 0.92 });
   const starLineGeo = new THREE.BufferGeometry();
@@ -1092,7 +1096,7 @@ export function buildUnifiedWorld(scene, paper, audio, cutouts, roadImg = null, 
   STAR_ORDER.forEach((st, idx) => {
     const ring = addRing(st.x, st.z, '#3e8c92', 0.92, 1.16);
     starRings.push(ring);
-    interactables.push({
+    const sInter = {
       id: `star_${st.id}`, x: st.x, z: st.z, radius: 3.4,
       label: `点亮三界星序 · ${st.name}`,
       ring, active: true,
@@ -1119,7 +1123,9 @@ export function buildUnifiedWorld(scene, paper, audio, cutouts, roadImg = null, 
           if (onPuzzleToast) onPuzzleToast('⚠ 顺序不对！请按：玉璧 → 青龙 → 玉兔 → T 形帛画', 'warn');
         }
       },
-    });
+    };
+    starInters.push(sInter);
+    interactables.push(sInter);
   });
   placeCutout('grain_sacks', -11, -28, { height: 1.45, radius: 17.5 });
   placeCutout('yellow_dog', -42, -16, { height: 1.35, radius: 17.0 });
@@ -1303,7 +1309,7 @@ export function buildUnifiedWorld(scene, paper, audio, cutouts, roadImg = null, 
     placePopup(grp, sx, sz, { size: 0.42, radius: 14.0, shadowW: 0.72, collideR: 0.55 });
     const ring = addRing(sx, sz, lampStandState[idx] ? '#ffd25a' : '#5e4c3a', 0.52, 0.68);
     lampStandRings.push(ring);
-    interactables.push({
+    const stInter = {
       id: `stand_${idx}`, x: sx, z: sz, radius: 2.4,
       label: `点亮青铜灯架 #${idx + 1}（四架齐亮通关）`,
       ring, active: true,
@@ -1316,7 +1322,9 @@ export function buildUnifiedWorld(scene, paper, audio, cutouts, roadImg = null, 
         if (litN === 4) markPuzzleSolved('lights', '🏮 府邸青铜灯架全亮！万家灯火齐明！');
         else if (onPuzzleToast) onPuzzleToast(`🏮 青铜灯架已点亮 ${litN}/4 座（相邻一架同步翻转）`, 'gold');
       },
-    });
+    };
+    lampStandInters.push(stInter);
+    interactables.push(stInter);
   });
   syncStandVisuals();
 
@@ -3460,12 +3468,69 @@ export function buildUnifiedWorld(scene, paper, audio, cutouts, roadImg = null, 
     if (discoveredCount >= lampTotal && lampTotal > 0) finaleActive = true;
     for (const pid of solvedIds) {
       solvedPuzzles.add(pid);
+      if (pid === 'delivery') {
+        for (const de of deliveryEntries) {
+          deliveredSet.add(de.key);
+          de.pickInter.active = false; de.pickRing.visible = false;
+          de.delivInter.active = false; de.delivRing.visible = false;
+        }
+      }
       if (pid === 'lights') {
         lampStandState.fill(1);
         syncStandVisuals();
       }
       if (pid === 'stars') bannerRise = true;
     }
+  }
+
+  function resetAllProgress() {
+    // 1. Reset all relics & finale state
+    discoveredCount = 0;
+    finaleActive = false;
+    for (const rec of relicRecords) {
+      rec.discovered = false;
+      rec.inter.active = true;
+      rec.ring.visible = true;
+      if (rec.obj?.userData?.setLit) rec.obj.userData.setLit(false);
+    }
+    // 2. Reset all 4 3D puzzle levels cleanly in-place
+    solvedPuzzles.clear();
+    deliveredSet.clear();
+    carriedRelic = null;
+    if (onCarryChange) onCarryChange(null);
+    for (const de of deliveryEntries) {
+      de.pickInter.active = true; de.pickRing.visible = true;
+      de.delivInter.active = true; de.delivRing.visible = true;
+    }
+    lampStandState[0] = 0; lampStandState[1] = 1; lampStandState[2] = 0; lampStandState[3] = 1;
+    for (const si of lampStandInters) si.active = true;
+    for (const sr of lampStandRings) sr.visible = true;
+    syncStandVisuals();
+
+    plateHoldTime = 0;
+    for (const sp of stonePlates) {
+      sp.mat.emissiveIntensity = 0.05;
+      sp.mat.color.set('#ffffff');
+      sp.mesh.position.y = 0.07;
+      sp.ring.material.color.set('#3e8c92');
+    }
+
+    resetStarSequence();
+    bannerRise = false;
+    for (const si of starInters) si.active = true;
+    for (const sr of starRings) sr.visible = true;
+
+    // 3. Reset Mansion main gate cleanly to closed
+    gateOpen = false;
+    gateAnim = 0;
+    gateEverOpened = false;
+    gateInter.active = true;
+    gateRing.visible = true;
+    leftDoorPivot.rotation.y = 0;
+    rightDoorPivot.rotation.y = 0;
+    forcedNpcBubble = null;
+
+    if (onStateChange) onStateChange();
   }
 
   function setForceAllOpen(val) {
@@ -3497,6 +3562,7 @@ export function buildUnifiedWorld(scene, paper, audio, cutouts, roadImg = null, 
     getRelicRecords: () => relicRecords.map(({ id, artifactName, title, tag, fact, zone, x, z, discovered }) => ({ id, artifactName, title, tag, fact, zone, x, z, discovered })),
     getCurrentQuest,
     restoreProgress,
+    resetAllProgress,
     getZoneClue: (zoneId) => {
       if (zoneId === 'kitchen') return '🎁 3D 送礼推理：去灶房/家宴/游园按 E 叼起「瓜子/漆瑟/素纱襌衣」，浮在头顶送给对应 NPC！';
       if (zoneId === 'hall') return '🏮 3D 轪侯灯阵：走进家宴广场的 3×3 青铜雁鱼灯阵，按 E 翻转自身与相邻灯火，9 盏全亮即通关！';

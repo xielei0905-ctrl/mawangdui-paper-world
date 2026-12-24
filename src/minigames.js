@@ -115,7 +115,7 @@ export function createHanGames({ audio, onWin }) {
     };
 
     bodyEl.querySelector('#thThrow')?.addEventListener('click', throwArrow);
-    bodyEl.querySelector('#thReset')?.addEventListener('click', () => renderTouhu());
+    bodyEl.querySelector('#thReset')?.addEventListener('click', () => render('touhu'));
 
     const loop = () => {
       if (current !== 'touhu') return;
@@ -270,7 +270,7 @@ export function createHanGames({ audio, onWin }) {
         }
         draw();
       });
-      bodyEl.querySelector('#lbReset')?.addEventListener('click', () => renderLiubo());
+      bodyEl.querySelector('#lbReset')?.addEventListener('click', () => render('liubo'));
     };
     draw();
   }
@@ -342,7 +342,7 @@ export function createHanGames({ audio, onWin }) {
         }
       }
     });
-    bodyEl.querySelector('#scReset')?.addEventListener('click', () => renderScoop());
+    bodyEl.querySelector('#scReset')?.addEventListener('click', () => render('scoop'));
 
     const loop = (now) => {
       if (current !== 'scoop') return;

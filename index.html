@@ -378,6 +378,7 @@
   <div class="menu-wrap">
     <button class="paper-btn" id="btnMenuToggle" aria-label="展开功能菜单">☰ 菜单</button>
     <div class="menu-dropdown" id="menuDropdown">
+      <a class="paper-btn" href="./portfolio.html" target="_blank" style="text-decoration:none;text-align:center;">🎨 全流程展板</a>
       <button class="paper-btn" id="btnCodex" aria-label="打开十件文物图鉴册">📖 图鉴</button>
       <button class="paper-btn" id="btnHanGames" aria-label="打开汉代传统游艺馆">🎮 游艺</button>
       <button class="paper-btn" id="btnClue" aria-label="查看当前区域 3D 解谜线索">💡 线索</button>
@@ -387,6 +388,7 @@
       <button class="paper-btn" id="btnQuality" aria-label="切换高清直出或移轴景深">高清直出</button>
       <button class="paper-btn" id="btnPhoto" aria-label="进入拍照模式">📷 拍照</button>
       <button class="paper-btn" id="btnAudio" aria-label="切换配乐开关">♪ 开</button>
+      <button class="paper-btn" id="btnResetLevels" aria-label="重置全部关卡、解谜与存档">🔄 重置关卡</button>
     </div>
   </div>
 </div>
@@ -484,6 +486,6 @@
   window.addEventListener('error', (e) => showLoadErr(e.message));
   window.addEventListener('unhandledrejection', (e) => showLoadErr(e.reason?.message || String(e.reason)));
 </script>
-<script type="module" src="./src/main.js?v=61"></script>
+<script type="module" src="./src/main.js?v=62"></script>
 </body>
 </html>
